@@ -198,6 +198,7 @@ function save() {
 /* ---------- SRS (기존 앱 간격 로직 이식) ---------- */
 var MIN = 60000, DAY = 86400000, DAY_START_HOUR = 4;
 var LEARN_STEPS = [1, 10], RELEARN_STEPS = [10], LEARN_AHEAD_MIN = 20;
+var DAILY_REVIEW_CAP = 180;
 
 function dayStart(t) {
   t = t == null ? Date.now() : t;
@@ -242,12 +243,9 @@ function nextState(before, grade, now) {
         : (LEARN_STEPS[s.step] || 10);
       s.due = now + m * MIN;
     } else if (grade === 3) {
+      /* 알맞음이면 그날 다시 나오지 않고 바로 다음 날 복습으로 넘어간다. */
       s.step += 1;
-      if (s.step >= LEARN_STEPS.length) {
-        s.q = "review"; s.ivl = 1; s.due = reviewDue(1, now);
-      } else {
-        s.due = now + (LEARN_STEPS[s.step] || 10) * MIN;
-      }
+      s.q = "review"; s.ivl = 1; s.due = reviewDue(1, now);
     } else {
       s.q = "review"; s.ivl = clampIvl(4, now); s.due = reviewDue(s.ivl, now);
     }
@@ -304,8 +302,22 @@ function intervalLabel(before, grade) {
 }
 function todayRecord() {
   var key = todayKey();
-  return store.days[key] || { newDone: 0, reviews: 0 };
+  return store.days[key] || { newDone: 0, reviews: 0, reviewDone: 0 };
 }
+/* 예전 규칙으로 오늘 안에 다시 나오게 잡힌 학습 중 단어(알맞음을 이미 누른 단어)는
+   새 규칙대로 다음 날 복습으로 옮긴다. 어제 이전부터 밀린 단어는 오늘 한 번 보여준다. */
+function migrateLearnStepCards() {
+  var start = dayStart(), changed = false;
+  Object.keys(store.cards).forEach(function (id) {
+    var s = store.cards[id];
+    if (s && s.q === "learn" && (s.step || 0) >= 1 && s.due >= start) {
+      s.q = "review"; s.ivl = 1; s.due = start + DAY;
+      changed = true;
+    }
+  });
+  return changed;
+}
+if (migrateLearnStepCards()) save();
 function newWordPlan(todayNewDone) {
   var unseen = 0;
   WORDS.forEach(function (w) { if (!store.cards[w.id]) unseen++; });
@@ -317,10 +329,10 @@ function newWordPlan(todayNewDone) {
   var limit = Math.ceil((unseen + todayNewDone) / daysLeft);
   return { limit: limit, remaining: Math.max(0, limit - todayNewDone), unseen: unseen, daysLeft: daysLeft };
 }
-function buildQueues(freshAllowance, pullAheadReview) {
+function buildQueues(freshAllowance, reviewAllowance) {
   var now = Date.now();
   var endOfDay = dayStart(now) + DAY;
-  var learn = [], learnSoon = [], review = [], freshAll = [];
+  var learn = [], learnSoon = [], reviewDueToday = [], freshAll = [];
   WORDS.forEach(function (w) {
     var s = store.cards[w.id];
     if (!s) { freshAll.push(w); return; }
@@ -329,12 +341,19 @@ function buildQueues(freshAllowance, pullAheadReview) {
       if (s.due <= now) learn.push(w);
       else if (s.due <= now + LEARN_AHEAD_MIN * MIN) learnSoon.push(w);
     } else if (s.q === "review") {
-      if (pullAheadReview || s.due < endOfDay) review.push(w);
+      /* 내일 이후 예정인 복습은 오늘 미리 보여주지 않는다. 오늘 예정과 밀린 것만. */
+      if (s.due < endOfDay) reviewDueToday.push(w);
     }
   });
   function byDue(a, b) { return (store.cards[a.id].due || 0) - (store.cards[b.id].due || 0); }
-  learn.sort(byDue); learnSoon.sort(byDue); review.sort(byDue);
-  return { learn: learn, learnSoon: learnSoon, review: review, fresh: freshAll.slice(0, Math.max(0, freshAllowance)) };
+  learn.sort(byDue); learnSoon.sort(byDue); reviewDueToday.sort(byDue);
+  /* 하루 상한까지만, 오래 밀린 것부터 보여주고 나머지는 다음 날로 이월한다. */
+  var review = reviewDueToday.slice(0, Math.max(0, reviewAllowance));
+  return {
+    learn: learn, learnSoon: learnSoon, review: review,
+    reviewDeferred: reviewDueToday.length - review.length,
+    fresh: freshAll.slice(0, Math.max(0, freshAllowance))
+  };
 }
 function pickNext(q, todayReviews) {
   if (q.learn.length) return q.learn[0];
@@ -360,7 +379,6 @@ var currentId = null;
 var revealed = false;
 var historyStack = [];
 var extraNew = 0;
-var pullAhead = false;
 var listQuery = "", listFilter = "all", listOpenId = null;
 var pendingImport = null, importError = null, importDone = false, confirmReset = false;
 
@@ -417,7 +435,9 @@ function queuesNow() {
   var today = todayRecord();
   var plan = newWordPlan(today.newDone);
   var allowance = Math.max(0, plan.limit + extraNew - today.newDone);
-  return { today: today, plan: plan, queues: buildQueues(allowance, pullAhead) };
+  /* 오늘 이미 본 복습까지 합쳐 하루 상한을 넘지 않게 남은 몫만 큐에 넣는다. */
+  var reviewAllowance = Math.max(0, DAILY_REVIEW_CAP - (today.reviewDone || 0));
+  return { today: today, plan: plan, queues: buildQueues(allowance, reviewAllowance) };
 }
 function isStandalone() {
   return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
@@ -460,7 +480,9 @@ function homeHtml() {
     examLeft === 0 ? "오늘 시험이에요" : "시험이 끝났어요";
   var note = "";
   if (queueTotal === 0) {
-    note = plan.unseen > 0 ? "오늘 몫은 끝났어요. 새 단어는 내일 다시 나와요." : "오늘 볼 단어가 없어요.";
+    note = q.reviewDeferred > 0
+      ? "오늘 몫은 끝났어요. 복습 " + q.reviewDeferred + "장은 내일로 이월돼요."
+      : plan.unseen > 0 ? "오늘 몫은 끝났어요. 새 단어는 내일 다시 나와요." : "오늘 볼 단어가 없어요.";
   } else if (plan.unseen > 0 && plan.daysLeft > 0) {
     note = "전체 " + WORDS.length + "개 중 아직 안 본 단어 " + plan.unseen + "개 · " +
       formatKoreanDate(settings.targetDate) + "까지 완료 목표, 오늘 " + plan.limit +
@@ -475,6 +497,9 @@ function homeHtml() {
     '<div class="count c-new"><b>' + q.fresh.length + "</b><span>새 단어</span></div>" +
     '<div class="count c-learn"><b>' + (q.learn.length + q.learnSoon.length) + "</b><span>다시 볼 단어</span></div>" +
     '<div class="count c-review"><b>' + q.review.length + "</b><span>복습</span></div></div>";
+  var reviewTodayTotal = Math.min(DAILY_REVIEW_CAP, (today.reviewDone || 0) + q.review.length);
+  h += '<p class="note" style="margin:-6px 0 14px">오늘 복습 ' + reviewTodayTotal +
+    "장 (하루 최대 " + DAILY_REVIEW_CAP + "장) · 내일로 이월 " + q.reviewDeferred + "장</p>";
   if (examLine) h += '<p class="exam">' + esc(examLine) + "</p>";
   h += '<button type="button" class="btn-primary" data-action="start"' +
     (queueTotal === 0 ? " disabled" : "") + ">공부 시작</button>" +
@@ -497,9 +522,6 @@ function studyHtml() {
   var ctx = queuesNow(), q = ctx.queues, today = ctx.today, plan = ctx.plan;
   var word = currentId ? WORD_BY_ID[currentId] : null;
   var state = word ? (store.cards[word.id] || null) : null;
-  var futureReview = Object.keys(store.cards).filter(function (id) {
-    return store.cards[id].q === "review" && !q.review.some(function (w) { return w.id === id; });
-  }).length;
   var h = '<main class="wrap study-wrap" style="padding-bottom:12px">' +
     '<header class="study-head">' +
     '<button type="button" class="btn-ghost" data-action="exit">← 그만하기</button>' +
@@ -533,15 +555,12 @@ function studyHtml() {
     h += '<article class="card done-card">' +
       '<p class="big">오늘 몫을 다 했어요.</p>' +
       '<p class="dim" style="margin:8px 0 0">오늘 ' + today.reviews + "번 답했고, 새 단어를 " +
-      today.newDone + "개 봤어요.</p>" +
+      today.newDone + "개 봤어요." +
+      (q.reviewDeferred > 0 ? " 복습 " + q.reviewDeferred + "장은 내일로 이월돼요." : "") + "</p>" +
       '<div class="stack" style="margin-top:24px">';
     if (plan.unseen > 0) {
       h += '<button type="button" class="btn-outline" data-action="extra-new">새 단어 10개 더 하기 (남은 ' +
         plan.unseen + "개)</button>";
-    }
-    if (futureReview > 0) {
-      h += '<button type="button" class="btn-outline" data-action="pull-ahead">예정 앞당겨 복습하기 (' +
-        futureReview + "개)</button>";
     }
     h += '<button type="button" class="btn-primary" data-action="exit">홈으로</button></div></article>';
   }
@@ -583,21 +602,21 @@ function pickAndShow() {
   window.scrollTo(0, 0);
   if (currentId && store.settings.autoSpeak) speak(WORD_BY_ID[currentId].en);
 }
-function startStudy(extra, ahead) {
+function startStudy(extra) {
   extraNew += extra || 0;
-  if (ahead) pullAhead = true;
   view = "study";
   pickAndShow();
 }
 function goHome() {
-  view = "home"; currentId = null; revealed = false; extraNew = 0; pullAhead = false;
+  view = "home"; currentId = null; revealed = false; extraNew = 0;
   render(); window.scrollTo(0, 0);
 }
-function bumpToday(isNew, isReview) {
+function bumpToday(isNew, isReview, isReviewCard) {
   var key = todayKey();
-  var t = store.days[key] || { newDone: 0, reviews: 0 };
+  var t = store.days[key] || { newDone: 0, reviews: 0, reviewDone: 0 };
   if (isNew) t.newDone += 1;
   if (isReview) t.reviews += 1;
+  if (isReviewCard) t.reviewDone = (t.reviewDone || 0) + 1;
   store.days[key] = t;
 }
 function grade(g) {
@@ -611,7 +630,7 @@ function grade(g) {
   });
   if (historyStack.length > 20) historyStack.shift();
   store.cards[currentId] = nextState(before, g);
-  bumpToday(!before, true);
+  bumpToday(!before, true, !!(before && before.q === "review"));
   save();
   pickAndShow();
 }
@@ -807,7 +826,11 @@ function readImportFile(file) {
       Object.keys(parsed.days).forEach(function (dayKey) {
         var v = parsed.days[dayKey];
         if (!v || typeof v !== "object") return;
-        days[dayKey] = { newDone: Number(v.newDone) || 0, reviews: Number(v.reviews) || 0 };
+        days[dayKey] = {
+          newDone: Number(v.newDone) || 0,
+          reviews: Number(v.reviews) || 0,
+          reviewDone: Number(v.reviewDone) || 0
+        };
       });
     }
     var targetDate = null;
@@ -841,9 +864,8 @@ document.getElementById("app").addEventListener("click", function (e) {
   var btn = e.target.closest("[data-action]");
   if (!btn || btn.disabled) return;
   var action = btn.getAttribute("data-action");
-  if (action === "start") startStudy(0, false);
-  else if (action === "extra-new") startStudy(10, false);
-  else if (action === "pull-ahead") startStudy(0, true);
+  if (action === "start") startStudy(0);
+  else if (action === "extra-new") startStudy(10);
   else if (action === "exit") goHome();
   else if (action === "reveal") { revealed = true; render(); }
   else if (action === "grade") grade(Number(btn.getAttribute("data-grade")));
@@ -875,6 +897,7 @@ document.getElementById("app").addEventListener("click", function (e) {
       store.cards = pendingImport.cards;
       store.days = pendingImport.days;
       if (pendingImport.targetDate) store.settings.targetDate = pendingImport.targetDate;
+      migrateLearnStepCards();
       historyStack = [];
       pendingImport = null;
       importDone = true;
@@ -886,6 +909,7 @@ document.getElementById("app").addEventListener("click", function (e) {
     var seeded = seedStore();
     store.cards = seeded.cards;
     store.days = seeded.days;
+    migrateLearnStepCards();
     historyStack = [];
     importDone = true;
     save(); render();
