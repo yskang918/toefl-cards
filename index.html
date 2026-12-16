@@ -66,11 +66,10 @@
   .word-front.revealed{flex:0 0 auto;margin:28px 0 16px}
   .word-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--dim)}
   .badge{background:var(--bg);border-radius:999px;padding:4px 10px;font-weight:600;white-space:nowrap}
-  .word-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-  .word-title>div{min-width:0;flex:1}
-  .word-title h2{margin:0;font-weight:700;line-height:1.15;white-space:nowrap;font-size:min(3rem,calc((min(100vw,640px) - 140px) / (var(--len,8) * 0.56)))}
-  .ipa{margin:6px 0 0;color:var(--dim)}
-  .speak-btn{flex-shrink:0;background:var(--bg);border-radius:999px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+  .word-title h2{margin:0;font-weight:700;line-height:1.15;white-space:nowrap;max-width:100%;font-size:min(3rem,calc((min(100vw,640px) - 88px) / (var(--len,8) * 0.6)))}
+  .ipa-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .ipa{margin:0;color:var(--dim)}
+  .speak-btn{flex-shrink:0;background:var(--bg);border-radius:999px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
   .sense{border-top:1px solid var(--border);padding:12px 0}
   .sense:first-child{border-top:none;padding-top:0}
   .sense-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
@@ -494,12 +493,12 @@ function studyHtml() {
       '<div class="word-meta"><span>' + esc(word.set) + " · " + word.num + "번" +
       (word.stars > 0 ? " · " + "★".repeat(word.stars) : "") + "</span>" +
       '<span class="badge">' + esc(statusLabel(state)) + "</span></div>" +
-      '<div class="word-front' + (revealed ? " revealed" : "") + '"><div class="word-title"><div>' +
+      '<div class="word-front' + (revealed ? " revealed" : "") + '"><div class="word-title">' +
       '<h2 class="headword" style="--len:' + word.en.length + '">' + esc(word.en) + "</h2>" +
+      '<div class="ipa-row">' +
       (word.ipa ? '<p class="ipa">' + esc(word.ipa) + "</p>" : "") +
-      "</div>" +
       '<button type="button" class="speak-btn" data-speak="' + esc(word.en) +
-      '" aria-label="' + esc(word.en) + ' 발음 듣기">' + SPEAKER_SVG + "</button></div></div>";
+      '" aria-label="' + esc(word.en) + ' 발음 듣기">' + SPEAKER_SVG + "</button></div></div></div>";
     if (revealed) {
       h += '<div style="margin-top:8px">';
       word.senses.forEach(function (sense) { h += senseBackHtml(sense); });
