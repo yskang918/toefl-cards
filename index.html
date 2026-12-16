@@ -59,13 +59,16 @@
   .guide p{margin:0;font-size:.875rem;line-height:1.6;color:var(--dim)}
   .headword{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em}
   .example-en{font-family:Georgia,"Times New Roman",serif}
-  .study-head{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 8px}
-  .word-card{padding:24px 20px}
+  .study-wrap{display:flex;flex-direction:column;height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .study-head{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 8px;flex-shrink:0}
+  .word-card{padding:24px 20px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+  .word-front{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .word-front.revealed{flex:0 0 auto;margin:28px 0 16px}
   .word-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--dim)}
   .badge{background:var(--bg);border-radius:999px;padding:4px 10px;font-weight:600;white-space:nowrap}
-  .word-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:16px}
-  .word-title h2{margin:0;font-weight:700;line-height:1.15;font-size:3rem;overflow-wrap:anywhere}
-  .word-title h2.long{font-size:2.25rem}
+  .word-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .word-title>div{min-width:0;flex:1}
+  .word-title h2{margin:0;font-weight:700;line-height:1.15;white-space:nowrap;font-size:min(3rem,calc((min(100vw,640px) - 140px) / (var(--len,8) * 0.56)))}
   .ipa{margin:6px 0 0;color:var(--dim)}
   .speak-btn{flex-shrink:0;background:var(--bg);border-radius:999px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
   .sense{border-top:1px solid var(--border);padding:12px 0}
@@ -85,12 +88,12 @@
   details.tip{margin-top:12px;background:var(--bg);border-radius:var(--radius);padding:10px 12px}
   details.tip summary{cursor:pointer;font-size:.875rem;font-weight:600;min-height:2rem;display:flex;align-items:center}
   details.tip p{margin:6px 0 0;font-size:.875rem;line-height:1.6;color:var(--dim)}
-  .study-foot{position:sticky;bottom:0;background:var(--bg);padding:12px 4px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .study-foot{flex-shrink:0;padding:12px 4px 16px}
   .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .grades button{background:var(--surface);border-radius:var(--radius);padding:12px 2px;box-shadow:0 1px 3px rgba(20,30,50,.08)}
   .grades .g{display:block;font-weight:700}
   .grades .iv{display:block;margin-top:2px;font-size:.75rem;color:var(--dim)}
-  .done-card{text-align:center;padding:40px 20px}
+  .done-card{text-align:center;padding:40px 20px;flex:1;display:flex;flex-direction:column;justify-content:center}
   .done-card .big{font-size:1.25rem;font-weight:700;margin:0}
   .stack>*+*{margin-top:10px}
   .alert{color:var(--warn);text-align:center;font-size:.875rem}
@@ -102,7 +105,7 @@
   ul.word-list li{border-top:1px solid var(--border);padding:4px 0}
   ul.word-list li:first-child{border-top:none}
   .row-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;text-align:left}
-  .row-btn .en{font-weight:700}
+  .row-btn .en{font-weight:700;white-space:nowrap}
   .row-btn .ko-s{font-size:.875rem;color:var(--dim)}
   .row-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
   .chip-btn{border:1px solid var(--border);border-radius:999px;padding:8px 16px;font-size:.875rem;font-weight:600;color:var(--text)}
@@ -126,8 +129,6 @@
   section.block .desc{margin:4px 0 0;font-size:.875rem;color:var(--dim);line-height:1.6}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   @media (max-width:380px){
-    .word-title h2{font-size:2.5rem}
-    .word-title h2.long{font-size:2rem}
     .grades .g{font-size:.9375rem}
   }
 </style>
@@ -430,14 +431,10 @@ function homeHtml() {
       : "목표일이 지났어요";
   var planLine = "";
   if (plan.unseen > 0 && plan.daysLeft > 0) {
-    planLine = plan.remaining > 0
-      ? "남은 새 단어 " + plan.unseen + "개 ÷ " + plan.daysLeft + "일 · 오늘 목표 " +
-        plan.limit + "개 중 " + today.newDone + "개 완료, " + plan.remaining + "개 남음"
-      : "오늘 새 단어 목표 " + plan.limit + "개를 이미 넘겼어요 (오늘 " + today.newDone +
-        "개 완료). 남은 " + plan.unseen + "개는 내일부터 하루 약 " +
-        Math.ceil(plan.unseen / Math.max(1, plan.daysLeft - 1)) + "개씩 나와요.";
+    planLine = "남은 새 단어 " + plan.unseen + "개 · 오늘 목표 " + plan.limit +
+      "개 중 " + today.newDone + "개 완료";
   } else if (plan.unseen > 0) {
-    planLine = "남은 새 단어 " + plan.unseen + "개는 복습과 함께 나와요.";
+    planLine = "남은 새 단어 " + plan.unseen + "개";
   }
   var pct = Math.round((started / WORDS.length) * 100);
   var h = '<main class="wrap">' +
@@ -472,13 +469,6 @@ function homeHtml() {
   h += '<nav class="nav2" aria-label="다른 화면">' +
     '<button type="button" data-action="go-list">단어 목록</button>' +
     '<button type="button" data-action="go-settings">설정 · 백업</button></nav>';
-  if (!isStandalone()) {
-    h += '<section class="card guide" aria-label="홈 화면에 추가">' +
-      "<h2>홈 화면에 추가하기</h2>" +
-      "<p>아이폰 사파리: 아래 공유 버튼 → <strong>홈 화면에 추가</strong><br>" +
-      "안드로이드 크롬: 오른쪽 위 ⋮ 메뉴 → <strong>홈 화면에 추가</strong> (또는 앱 설치)<br>" +
-      "추가해 두면 앱처럼 바로 열리고, 진도는 이 기기에 저장돼요.</p></section>";
-  }
   return h + "</main>";
 }
 
@@ -492,7 +482,7 @@ function studyHtml() {
   var futureReview = Object.keys(store.cards).filter(function (id) {
     return store.cards[id].q === "review" && !q.review.some(function (w) { return w.id === id; });
   }).length;
-  var h = '<main class="wrap" style="padding-top:8px;padding-bottom:8px">' +
+  var h = '<main class="wrap study-wrap" style="padding-top:8px;padding-bottom:0">' +
     '<header class="study-head">' +
     '<button type="button" class="btn-ghost" data-action="exit">나가기</button>' +
     '<p class="small dim" style="margin:0" aria-label="남은 카드">새 ' + q.fresh.length +
@@ -504,14 +494,14 @@ function studyHtml() {
       '<div class="word-meta"><span>' + esc(word.set) + " · " + word.num + "번" +
       (word.stars > 0 ? " · " + "★".repeat(word.stars) : "") + "</span>" +
       '<span class="badge">' + esc(statusLabel(state)) + "</span></div>" +
-      '<div class="word-title"><div>' +
-      '<h2 class="headword' + (word.en.length > 14 ? " long" : "") + '">' + esc(word.en) + "</h2>" +
+      '<div class="word-front' + (revealed ? " revealed" : "") + '"><div class="word-title"><div>' +
+      '<h2 class="headword" style="--len:' + word.en.length + '">' + esc(word.en) + "</h2>" +
       (word.ipa ? '<p class="ipa">' + esc(word.ipa) + "</p>" : "") +
       "</div>" +
       '<button type="button" class="speak-btn" data-speak="' + esc(word.en) +
-      '" aria-label="' + esc(word.en) + ' 발음 듣기">' + SPEAKER_SVG + "</button></div>";
+      '" aria-label="' + esc(word.en) + ' 발음 듣기">' + SPEAKER_SVG + "</button></div></div>";
     if (revealed) {
-      h += '<div style="margin-top:20px">';
+      h += '<div style="margin-top:8px">';
       word.senses.forEach(function (sense) { h += senseBackHtml(sense); });
       if (word.deriv) h += '<p class="deriv">' + esc(word.deriv) + "</p>";
       if (word.tip) {
