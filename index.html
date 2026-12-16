@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#1b2a4a" />
+<meta name="theme-color" content="#f6f4ef" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -16,120 +16,131 @@
 <style>
   :root{
     color-scheme:light dark;
-    --bg:#f7f8fa; --surface:#ffffff; --text:#2b3442; --dim:#6b7686;
-    --border:#d9dee8; --accent:#1b2a4a; --on-accent:#ffffff;
-    --warn:#c93a1e; --hard:#b96a00; --good:#0e7c6b; --highlight:#e4572e;
+    --bg:#f6f4ef; --surface:#ffffff; --text:#1d1d1b; --dim:#77756f;
+    --border:#e4e1d8; --accent:#2f5d50; --on-accent:#ffffff;
+    --warn:#b5483b; --hard:#b07a2a; --good:#2f5d50; --easy:#3a63a8;
+    --new:#3a63a8; --known:#9db8ae; --tip-bg:#f1efe8; --bar-bg:#ece9e1;
     --radius:14px;
   }
   @media (prefers-color-scheme:dark){
     :root{
-      --bg:#10151f; --surface:#1a2233; --text:#e8ecf4; --dim:#9aa6ba;
-      --border:#2c3850; --accent:#8fb0e8; --on-accent:#0d1526;
-      --warn:#ff8a70; --hard:#f0b35e; --good:#4cc9b0; --highlight:#ff9a76;
+      --bg:#171613; --surface:#211f1b; --text:#ece9e1; --dim:#a39e93;
+      --border:#37342d; --accent:#7fb8a4; --on-accent:#10201a;
+      --warn:#e08a7c; --hard:#d9a55c; --good:#7fb8a4; --easy:#93b2e0;
+      --new:#93b2e0; --known:#4c6a5f; --tip-bg:#2a2822; --bar-bg:#33302a;
     }
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+    word-break:keep-all; overflow-wrap:anywhere;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;min-height:2.25rem;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;min-height:2.25rem}
   button:disabled{cursor:default}
   input{font:inherit;min-height:2.25rem}
-  .wrap{max-width:640px;margin:0 auto;padding:24px 20px 40px}
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
   .dim{color:var(--dim)} .small{font-size:.875rem}
-  h1{font-size:1.5rem;line-height:1.3;margin:4px 0 0}
-  .card{background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 3px rgba(20,30,50,.08);padding:20px}
-  .btn-primary{display:block;width:100%;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:14px;font-size:1.125rem;font-weight:700}
-  .btn-primary:disabled{opacity:.4}
-  .btn-outline{display:block;width:100%;border:1px solid var(--border);border-radius:999px;padding:11px;font-weight:600;color:var(--text);background:transparent}
-  .btn-ghost{font-weight:600;color:var(--dim);padding:6px 8px}
+  h1{font-size:22px;line-height:1.3;margin:8px 0 18px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 14px}
+  .btn-primary{display:block;width:100%;background:var(--accent);color:var(--on-accent);border-radius:var(--radius);padding:16px;font-size:18px;font-weight:600}
+  .btn-primary:disabled{background:#b9b6ad;color:#fff}
+  .btn-show{background:var(--text);color:var(--bg);padding:18px}
+  .btn-outline{display:block;width:100%;border:1px solid var(--border);border-radius:12px;padding:13px;font-size:15px;color:var(--text);background:var(--surface)}
+  .btn-ghost{color:var(--dim);font-size:15px;padding:8px 4px}
   .btn-ghost:disabled{opacity:.3}
-  .counts{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}
-  .counts .n{font-size:1.875rem;font-weight:700;line-height:1.1}
-  .counts .l{margin-top:4px;font-size:.875rem;color:var(--dim)}
-  .bar{height:10px;border-radius:999px;background:var(--border);overflow:hidden;margin-top:8px}
-  .bar>div{height:100%;border-radius:999px;background:var(--accent)}
-  .nav2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}
-  .nav2 button{background:var(--surface);border-radius:var(--radius);padding:14px;font-weight:600;box-shadow:0 1px 3px rgba(20,30,50,.08)}
-  .guide{margin-top:16px}
-  .guide h2{font-size:1rem;margin:0 0 6px}
-  .guide p{margin:0;font-size:.875rem;line-height:1.6;color:var(--dim)}
-  .headword{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em}
-  .example-en{font-family:Georgia,"Times New Roman",serif}
+  .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .count{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 8px;text-align:center}
+  .count b{display:block;font-size:30px;font-variant-numeric:tabular-nums;line-height:1.15}
+  .count span{font-size:13px;color:var(--dim)}
+  .c-new b{color:var(--new)} .c-learn b{color:var(--warn)} .c-review b{color:var(--good)}
+  .exam{text-align:center;font-size:15px;margin:-4px 0 14px;color:var(--accent);font-weight:600}
+  .note{color:var(--dim);font-size:14px;text-align:center;margin:10px 0 0;line-height:1.5}
+  .menu{padding-top:24px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+  .menu button{color:var(--dim);font-size:15px;padding:8px 4px}
+  .daysHead{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 8px;font-size:13px;color:var(--dim)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+  .days{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2px 14px}
+  .day{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:15px}
+  .day:last-child{border-bottom:0}
+  .bar{height:8px;background:var(--bar-bg);border-radius:99px;overflow:hidden;display:flex}
+  .bar i{display:block;height:100%}
+  .bar .s{background:var(--accent)} .bar .k{background:var(--known)}
+  .day small{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .day small.fin{color:var(--accent);font-weight:700}
   .study-wrap{display:flex;flex-direction:column;height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .study-head{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 8px;flex-shrink:0}
-  .word-card{padding:24px 20px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
-  .word-front{flex:1;display:flex;flex-direction:column;justify-content:center}
-  .word-front.revealed{flex:0 0 auto;margin:28px 0 16px}
-  .word-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--dim)}
-  .badge{background:var(--bg);border-radius:999px;padding:4px 10px;font-weight:600;white-space:nowrap}
-  .word-title h2{margin:0;font-weight:700;line-height:1.15;white-space:nowrap;max-width:100%;font-size:min(3rem,calc((min(100vw,640px) - 88px) / (var(--len,8) * 0.6)))}
-  .ipa-row{display:flex;align-items:center;gap:10px;margin-top:10px}
-  .ipa{margin:0;color:var(--dim)}
-  .speak-btn{flex-shrink:0;background:var(--bg);border-radius:999px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
-  .sense{border-top:1px solid var(--border);padding:12px 0}
-  .sense:first-child{border-top:none;padding-top:0}
-  .sense-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-  .pos{font-size:.875rem;font-weight:600;color:var(--dim)}
-  .ko{font-size:1.25rem;font-weight:700}
-  .syn{margin:4px 0 0;font-size:.875rem;color:var(--dim)}
-  .easy-btn{display:block;width:100%;text-align:left;background:var(--bg);border-radius:var(--radius);padding:10px 12px;margin-top:8px}
-  .easy-btn .en{font-size:1.125rem;line-height:1.4}
-  .easy-btn .ko-t{display:block;margin-top:2px;font-size:.875rem;color:var(--dim)}
-  .toefl-btn{display:block;width:100%;text-align:left;padding:4px;margin-top:8px}
-  .toefl-btn .en{display:block;font-size:.875rem;line-height:1.4;color:var(--dim)}
-  .toefl-btn .ko-t{display:block;margin-top:2px;font-size:.75rem;line-height:1.4;color:var(--dim)}
-  strong.hl{color:var(--highlight)}
-  .deriv{margin:12px 0 0;font-size:.875rem;color:var(--dim)}
-  details.tip{margin-top:12px;background:var(--bg);border-radius:var(--radius);padding:10px 12px}
-  details.tip summary{cursor:pointer;font-size:.875rem;font-weight:600;min-height:2rem;display:flex;align-items:center}
-  details.tip p{margin:6px 0 0;font-size:.875rem;line-height:1.6;color:var(--dim)}
-  .study-foot{flex-shrink:0;padding:12px 4px 16px}
-  .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .grades button{background:var(--surface);border-radius:var(--radius);padding:12px 2px;box-shadow:0 1px 3px rgba(20,30,50,.08)}
-  .grades .g{display:block;font-weight:700}
-  .grades .iv{display:block;margin-top:2px;font-size:.75rem;color:var(--dim)}
-  .done-card{text-align:center;padding:40px 20px;flex:1;display:flex;flex-direction:column;justify-content:center}
-  .done-card .big{font-size:1.25rem;font-weight:700;margin:0}
+  .study-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-shrink:0}
+  .mini{display:flex;gap:12px;font-size:14px;font-variant-numeric:tabular-nums;font-weight:600}
+  .mini .n{color:var(--new)} .mini .l{color:var(--warn)} .mini .r{color:var(--good)}
+  .word-card{flex:1;min-height:0;overflow-y:auto;border-radius:18px;padding:28px 22px;margin:8px 0 12px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .word-front{width:100%}
+  .word-title h2{margin:18% 0 0;font-weight:700;letter-spacing:-.5px;line-height:1.15;white-space:nowrap;font-size:min(38px,calc((min(100vw,520px) - 76px) / (var(--len,8) * 0.56)))}
+  .word-front.revealed .word-title h2{margin-top:4%}
+  .ipa-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;min-height:44px}
+  .ipa{margin:0;color:var(--dim);font-size:16px;font-family:"Lucida Sans Unicode","Segoe UI",sans-serif}
+  .speak-btn{flex-shrink:0;display:flex;align-items:center;gap:5px;font-size:15px;color:var(--accent);padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+  .back{width:100%;margin-top:26px;border-top:1px solid var(--border);padding-top:8px;text-align:left}
+  .sense{padding:14px 0;border-bottom:1px dashed var(--border)}
+  .sense:last-of-type{border-bottom:0}
+  .sense-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+  .pos{font-size:15px;color:var(--dim)}
+  .ko{font-size:22px;font-weight:600}
+  .syn{margin:6px 0 0;font-size:15px;color:var(--dim);line-height:1.5}
+  .easy-btn{display:block;width:100%;text-align:left;padding:4px 0 0;margin-top:12px}
+  .easy-btn .en{font-size:17px;line-height:1.55}
+  .easy-btn .ko-t{display:block;margin-top:4px;font-size:15px;color:var(--dim);line-height:1.5}
+  .toefl-btn{display:block;width:100%;text-align:left;padding:4px 0 0;margin-top:12px}
+  .toefl-btn .en{display:block;font-size:15px;line-height:1.55;color:var(--dim)}
+  .toefl-btn .ko-t{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:var(--dim)}
+  strong.hl{font-weight:700}
+  .deriv{margin:8px 0 0;font-size:14px;color:var(--dim)}
+  .tip{margin-top:14px;background:var(--tip-bg);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55;text-align:left}
+  .tip b{display:block;font-size:12px;color:var(--accent);margin-bottom:4px}
+  .tip p{margin:0}
+  .setname{margin-top:auto;padding-top:16px;color:var(--dim);font-size:12px}
+  .badge{font-size:12px;padding:3px 8px;border-radius:999px;white-space:nowrap;border:1px solid var(--border);color:var(--dim)}
+  .study-foot{flex-shrink:0;padding-bottom:4px}
+  .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .grades button{border-radius:12px;padding:10px 2px 12px;color:#fff;font-weight:600;font-size:16px;line-height:1.25}
+  .grades .g{display:block}
+  .grades .iv{display:block;margin-top:2px;font-size:12px;font-weight:400;opacity:.9}
+  .done-card{text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;border:none;background:none}
+  .done-card .big{font-size:22px;font-weight:700;margin:0}
   .stack>*+*{margin-top:10px}
   .alert{color:var(--warn);text-align:center;font-size:.875rem}
-  .search{width:100%;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:12px 16px;color:var(--text);outline:none}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .chips button{border-radius:999px;padding:6px 14px;font-size:.875rem;font-weight:600;background:var(--surface);color:var(--dim)}
-  .chips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-  ul.word-list{list-style:none;margin:16px 0 0;padding:4px 16px;background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 3px rgba(20,30,50,.08)}
-  ul.word-list li{border-top:1px solid var(--border);padding:4px 0}
-  ul.word-list li:first-child{border-top:none}
-  .row-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;text-align:left}
-  .row-btn .en{font-weight:700;white-space:nowrap}
-  .row-btn .ko-s{font-size:.875rem;color:var(--dim)}
+  .search{width:100%;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:12px 14px;color:var(--text);outline:none}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+  .chips button{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:14px;min-height:2.25rem}
+  .chips button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+  ul.word-list{list-style:none;margin:0;padding:4px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+  ul.word-list li{border-bottom:1px solid var(--border);padding:4px 0}
+  ul.word-list li:last-child{border-bottom:0}
+  .row-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;text-align:left;font-size:15px}
+  .row-btn .en{font-weight:600;white-space:nowrap}
+  .row-btn .ko-s{font-size:13px;color:var(--dim)}
   .row-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-  .chip-btn{border:1px solid var(--border);border-radius:999px;padding:8px 16px;font-size:.875rem;font-weight:600;color:var(--text)}
+  .chip-btn{border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-size:15px;color:var(--text);background:var(--surface)}
   .field{display:block}
   .field .t{font-weight:600}
   .field .d{display:block;margin-top:2px;font-size:.875rem;color:var(--dim);line-height:1.5}
-  .field input[type="date"]{margin-top:8px;width:100%;border:1px solid var(--border);background:var(--bg);border-radius:var(--radius);padding:10px 12px;color:var(--text)}
+  .field input[type="date"]{margin-top:8px;width:100%;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:8px 10px;color:var(--text)}
   .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .toggle{border-radius:999px;padding:8px 16px;font-weight:600;background:var(--bg);color:var(--dim)}
+  .toggle{border-radius:999px;padding:8px 16px;font-weight:600;background:var(--bar-bg);color:var(--dim)}
   .toggle[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-  .confirm-box{margin-top:16px;background:var(--bg);border-radius:var(--radius);padding:16px}
+  .confirm-box{margin-top:16px;background:var(--tip-bg);border-radius:var(--radius);padding:16px}
   .confirm-box p{margin:0;font-size:.875rem;line-height:1.6}
   .confirm-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .btn-solid{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:10px 20px;font-weight:700}
-  .btn-danger{background:var(--warn);color:#fff;border-radius:999px;padding:10px 20px;font-weight:700}
+  .btn-solid{background:var(--accent);color:var(--on-accent);border-radius:12px;padding:10px 20px;font-weight:600}
+  .btn-danger{background:var(--warn);color:#fff;border-radius:12px;padding:10px 20px;font-weight:600}
   .ok-msg{color:var(--good);font-size:.875rem}
   .err-msg{color:var(--warn);font-size:.875rem}
-  section.block{margin-top:16px}
+  section.block{margin-top:14px}
   section.block h2{font-size:1rem;margin:0}
   section.block .desc{margin:4px 0 0;font-size:.875rem;color:var(--dim);line-height:1.6}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  @media (max-width:380px){
-    .grades .g{font-size:.9375rem}
-  }
 </style>
 </head>
 <body>
@@ -388,7 +399,7 @@ function senseBackHtml(sense) {
   var h = '<div class="sense"><div class="sense-head">' +
     '<span class="pos">' + esc(sense.pos) + "</span>" +
     '<span class="ko">' + esc(sense.ko) + "</span></div>";
-  if (sense.syn) h += '<p class="syn">' + esc(sense.syn) + "</p>";
+  if (sense.syn) h += '<p class="syn">= ' + esc(sense.syn) + "</p>";
   h += '<button type="button" class="easy-btn" data-speak="' + esc(sense.easy) +
     '" aria-label="쉬운 예문 듣기: ' + esc(sense.easy) + '">' +
     '<span class="en example-en">' + highlightedHtml(sense.easy, sense.form) + "</span>" +
@@ -414,65 +425,73 @@ function isStandalone() {
 }
 
 /* ---------- 홈 ---------- */
+function daysHtml() {
+  var order = [], bySet = {};
+  WORDS.forEach(function (w) {
+    var name = w.set || "기타";
+    if (!bySet[name]) { bySet[name] = { total: 0, studied: 0, known: 0 }; order.push(name); }
+    var d = bySet[name];
+    d.total++;
+    var state = store.cards[w.id];
+    if (state && state.q === "known") d.known++;
+    else if (state) d.studied++;
+  });
+  var h = '<div class="daysHead"><span>Day별 진도</span>' +
+    '<span class="legend"><i style="background:var(--accent)"></i>공부함' +
+    '<i style="background:var(--known)"></i>안다</span></div><div class="days">';
+  order.forEach(function (name) {
+    var d = bySet[name], done = d.studied + d.known;
+    var label = done === 0 ? "아직" : done === d.total ? "다 봄" : done + " / " + d.total;
+    h += '<div class="day"><b>' + esc(name) + "</b>" +
+      '<span class="bar" role="img" aria-label="' + esc(name) + " " + d.total + "개 중 " + done + '개 봄">' +
+      '<i class="s" style="width:' + (d.studied / d.total * 100) + '%"></i>' +
+      '<i class="k" style="width:' + (d.known / d.total * 100) + '%"></i></span>' +
+      '<small class="' + (done === d.total ? "fin" : "") + '">' + label + "</small></div>";
+  });
+  return h + "</div>";
+}
 function homeHtml() {
   var ctx = queuesNow(), today = ctx.today, plan = ctx.plan, q = ctx.queues;
   var settings = store.settings;
   var queueTotal = q.learn.length + q.learnSoon.length + q.review.length + q.fresh.length;
-  var started = Object.keys(store.cards).length;
   var examLeft = daysUntil(settings.examDate);
   var examLine = examLeft === null ? "" :
     examLeft > 0 ? "시험까지 " + examLeft + "일 · " + formatKoreanDate(settings.examDate) :
     examLeft === 0 ? "오늘 시험이에요" : "시험이 끝났어요";
-  var title = plan.unseen === 0
-    ? "새 단어를 다 봤어요. 전체 복습이에요."
-    : plan.daysLeft > 0
-      ? formatKoreanDate(settings.targetDate) + "까지 새 단어 완료 목표"
-      : "목표일이 지났어요";
-  var planLine = "";
-  if (plan.unseen > 0 && plan.daysLeft > 0) {
-    planLine = "남은 새 단어 " + plan.unseen + "개 · 오늘 목표 " + plan.limit +
+  var note = "";
+  if (queueTotal === 0) {
+    note = plan.unseen > 0 ? "오늘 몫은 끝났어요. 새 단어는 내일 다시 나와요." : "오늘 볼 단어가 없어요.";
+  } else if (plan.unseen > 0 && plan.daysLeft > 0) {
+    note = "전체 " + WORDS.length + "개 중 아직 안 본 단어 " + plan.unseen + "개 · " +
+      formatKoreanDate(settings.targetDate) + "까지 완료 목표, 오늘 " + plan.limit +
       "개 중 " + today.newDone + "개 완료";
   } else if (plan.unseen > 0) {
-    planLine = "남은 새 단어 " + plan.unseen + "개";
+    note = "전체 " + WORDS.length + "개 중 아직 안 본 단어 " + plan.unseen + "개";
+  } else {
+    note = "새 단어를 다 봤어요. 전체 복습이에요.";
   }
-  var pct = Math.round((started / WORDS.length) * 100);
-  var h = '<main class="wrap">' +
-    '<p class="small dim" style="margin:0;font-weight:500">' + esc(examLine) + "</p>" +
-    "<h1>" + esc(title) + "</h1>";
-  if (planLine) h += '<p class="small dim" style="margin:6px 0 0;line-height:1.6">' + esc(planLine) + "</p>";
-  h += '<section class="card" aria-label="오늘의 큐" style="margin-top:24px">' +
+  var h = '<main class="wrap"><h1>오늘의 단어</h1>' +
     '<div class="counts">' +
-    '<div><div class="n">' + q.fresh.length + '</div><div class="l">새 단어</div></div>' +
-    '<div><div class="n" style="color:var(--hard)">' + (q.learn.length + q.learnSoon.length) + '</div><div class="l">배우는 중</div></div>' +
-    '<div><div class="n" style="color:var(--highlight)">' + q.review.length + '</div><div class="l">복습</div></div>' +
-    "</div>" +
-    '<button type="button" class="btn-primary" data-action="start" style="margin-top:20px"' +
-    (queueTotal === 0 ? " disabled" : "") + ">공부 시작</button>";
-  if (queueTotal === 0) {
-    h += '<p class="small dim" style="text-align:center;margin:12px 0 0">' +
-      (plan.unseen > 0 ? "오늘 몫은 끝났어요. 새 단어는 내일 다시 나와요." : "오늘 볼 단어가 없어요.") + "</p>";
-  }
+    '<div class="count c-new"><b>' + q.fresh.length + "</b><span>새 단어</span></div>" +
+    '<div class="count c-learn"><b>' + (q.learn.length + q.learnSoon.length) + "</b><span>다시 볼 단어</span></div>" +
+    '<div class="count c-review"><b>' + q.review.length + "</b><span>복습</span></div></div>";
+  if (examLine) h += '<p class="exam">' + esc(examLine) + "</p>";
+  h += '<button type="button" class="btn-primary" data-action="start"' +
+    (queueTotal === 0 ? " disabled" : "") + ">공부 시작</button>" +
+    '<p class="note">' + esc(note) + "</p>";
   if (q.fresh.length === 0 && plan.unseen > 0) {
-    h += '<button type="button" class="btn-outline" data-action="extra-new" style="margin-top:12px">새 단어 10개 더 하기</button>';
+    h += '<button type="button" class="btn-outline" data-action="extra-new" style="margin-top:14px">새 단어 10개 더 하기</button>';
   }
   if (saveFailed) h += '<p class="alert" role="alert">저장에 실패한 기록이 있어요. 브라우저 저장 공간을 확인해 주세요.</p>';
-  h += "</section>";
-  h += '<section aria-label="진도" style="margin-top:24px;padding:0 4px">' +
-    '<div style="display:flex;justify-content:space-between;align-items:baseline" class="small">' +
-    '<span class="dim">본 단어 ' + started + " / " + WORDS.length + "개</span>" +
-    "<strong>" + pct + "%</strong></div>" +
-    '<div class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="전체 진도">' +
-    '<div style="width:' + pct + '%"></div></div>' +
-    '<p class="small dim" style="margin:12px 0 0">오늘 새 단어 ' + today.newDone +
-    "개 · 답한 횟수 " + today.reviews + "번</p></section>";
-  h += '<nav class="nav2" aria-label="다른 화면">' +
+  h += daysHtml();
+  h += '<nav class="menu" aria-label="다른 화면">' +
     '<button type="button" data-action="go-list">단어 목록</button>' +
-    '<button type="button" data-action="go-settings">설정 · 백업</button></nav>';
+    '<button type="button" data-action="go-settings">설정·백업</button></nav>';
   return h + "</main>";
 }
 
 /* ---------- 공부 ---------- */
-var SPEAKER_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>';
+var SPEAKER_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>';
 
 function studyHtml() {
   var ctx = queuesNow(), q = ctx.queues, today = ctx.today, plan = ctx.plan;
@@ -481,34 +500,35 @@ function studyHtml() {
   var futureReview = Object.keys(store.cards).filter(function (id) {
     return store.cards[id].q === "review" && !q.review.some(function (w) { return w.id === id; });
   }).length;
-  var h = '<main class="wrap study-wrap" style="padding-top:8px;padding-bottom:0">' +
+  var h = '<main class="wrap study-wrap" style="padding-bottom:12px">' +
     '<header class="study-head">' +
-    '<button type="button" class="btn-ghost" data-action="exit">나가기</button>' +
-    '<p class="small dim" style="margin:0" aria-label="남은 카드">새 ' + q.fresh.length +
-    " · 배우는 중 " + (q.learn.length + q.learnSoon.length) + " · 복습 " + q.review.length + "</p>" +
+    '<button type="button" class="btn-ghost" data-action="exit">← 그만하기</button>' +
+    '<div class="mini" aria-label="남은 카드: 새 ' + q.fresh.length + ", 다시 볼 단어 " +
+    (q.learn.length + q.learnSoon.length) + ", 복습 " + q.review.length + '">' +
+    '<span class="n">' + q.fresh.length + '</span><span class="l">' +
+    (q.learn.length + q.learnSoon.length) + '</span><span class="r">' + q.review.length + "</span></div>" +
     '<button type="button" class="btn-ghost" data-action="undo"' +
     (historyStack.length ? "" : " disabled") + ">되돌리기</button></header>";
   if (word) {
     h += '<article class="card word-card">' +
-      '<div class="word-meta"><span>' + esc(word.set) + " · " + word.num + "번" +
-      (word.stars > 0 ? " · " + "★".repeat(word.stars) : "") + "</span>" +
-      '<span class="badge">' + esc(statusLabel(state)) + "</span></div>" +
       '<div class="word-front' + (revealed ? " revealed" : "") + '"><div class="word-title">' +
-      '<h2 class="headword" style="--len:' + word.en.length + '">' + esc(word.en) + "</h2>" +
+      '<h2 style="--len:' + word.en.length + '">' + esc(word.en) + "</h2>" +
       '<div class="ipa-row">' +
       (word.ipa ? '<p class="ipa">' + esc(word.ipa) + "</p>" : "") +
       '<button type="button" class="speak-btn" data-speak="' + esc(word.en) +
-      '" aria-label="' + esc(word.en) + ' 발음 듣기">' + SPEAKER_SVG + "</button></div></div></div>";
+      '" aria-label="' + esc(word.en) + ' 발음 듣기">' + SPEAKER_SVG + "발음</button></div></div></div>";
     if (revealed) {
-      h += '<div style="margin-top:8px">';
+      h += '<div class="back">';
       word.senses.forEach(function (sense) { h += senseBackHtml(sense); });
       if (word.deriv) h += '<p class="deriv">' + esc(word.deriv) + "</p>";
       if (word.tip) {
-        h += '<details class="tip"><summary>최신출제 포인트</summary><p>' + esc(word.tip) + "</p></details>";
+        h += '<div class="tip"><b>최신출제 포인트</b><p>' + esc(word.tip) + "</p></div>";
       }
       h += "</div>";
     }
-    h += "</article>";
+    h += '<div class="setname">' + esc(word.set) + " · " + word.num + "번" +
+      (word.stars > 0 ? " · " + "★".repeat(word.stars) : "") +
+      " · " + esc(statusLabel(state)) + "</div></article>";
   } else {
     h += '<article class="card done-card">' +
       '<p class="big">오늘 몫을 다 했어요.</p>' +
@@ -531,20 +551,20 @@ function studyHtml() {
   if (word) {
     h += '<footer class="study-foot">';
     if (!revealed) {
-      h += '<button type="button" class="btn-primary" data-action="reveal" style="padding:16px">정답 보기</button>';
+      h += '<button type="button" class="btn-primary btn-show" data-action="reveal">정답 보기</button>';
     } else {
       var grades = [
         { g: 1, label: "다시", color: "var(--warn)" },
         { g: 2, label: "어려움", color: "var(--hard)" },
-        { g: 3, label: "알맞음", color: "var(--accent)" },
-        { g: 4, label: "쉬움", color: "var(--good)" }
+        { g: 3, label: "알맞음", color: "var(--good)" },
+        { g: 4, label: "쉬움", color: "var(--easy)" }
       ];
       h += '<div class="grades" role="group" aria-label="채점">';
       grades.forEach(function (b) {
         var iv = intervalLabel(state, b.g);
         h += '<button type="button" data-action="grade" data-grade="' + b.g +
-          '" aria-label="' + b.label + ", 다음 " + iv + ' 뒤">' +
-          '<span class="g" style="color:' + b.color + '">' + b.label + "</span>" +
+          '" style="background:' + b.color + '" aria-label="' + b.label + ", 다음 " + iv + ' 뒤">' +
+          '<span class="g">' + b.label + "</span>" +
           '<span class="iv">' + iv + "</span></button>";
       });
       h += "</div>";
@@ -667,8 +687,8 @@ function listHtml() {
   ];
   var items = listItemsHtml();
   var h = '<main class="wrap" style="padding-top:16px">' +
-    '<header style="display:flex;align-items:center;justify-content:space-between">' +
-    '<button type="button" class="btn-ghost" data-action="exit">← 홈</button>' +
+    '<header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
+    '<button type="button" class="btn-ghost" data-action="exit">← 처음으로</button>' +
     '<p class="small dim" id="list-count" style="margin:0">' + items.count + "개</p></header>" +
     '<label style="display:block;margin-top:12px"><span class="sr-only">단어 검색</span>' +
     '<input type="search" id="list-search" class="search" placeholder="영어 또는 뜻으로 검색" value="' +
@@ -688,9 +708,9 @@ function settingsHtml() {
   var today = todayRecord();
   var plan = newWordPlan(today.newDone);
   var h = '<main class="wrap" style="padding-top:16px">' +
-    '<header><button type="button" class="btn-ghost" data-action="exit">← 홈</button></header>' +
-    '<h1 style="margin-top:8px">설정 · 백업</h1>';
-  h += '<section class="card block" style="margin-top:20px"><div class="stack" style="--x:0">' +
+    '<header><button type="button" class="btn-ghost" data-action="exit">← 처음으로</button></header>' +
+    '<h1>설정·백업</h1>';
+  h += '<section class="card block" style="margin-top:0"><div class="stack" style="--x:0">' +
     '<label class="field"><span class="t">새 단어 완료 목표일</span>' +
     '<span class="d">이 날짜까지 새 단어를 다 보도록 하루 양을 자동 계산해요. 다음 날부터는 복습만 해요.</span>' +
     '<input type="date" id="target-date" aria-label="새 단어 완료 목표일" value="' + esc(settings.targetDate) + '"></label>' +
